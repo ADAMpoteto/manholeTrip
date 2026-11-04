@@ -487,16 +487,25 @@ button.badge-item{cursor:pointer;}
 @media(max-width:370px){ .nav-btn{padding:7px 3px;font-size:10.5px;} }
 @media(max-width:340px){ .nav-btn{padding:6px 2px;font-size:10px;letter-spacing:-.04em;} }
 
-/* ===== MYPAGE: カード名を省略せず表示（カードの大きさは固定） ===== */
-.mh-card-row{height:78px;}
-.mh-card-info{align-self:stretch;display:flex;flex-direction:column;justify-content:center;overflow:hidden;}
-.mh-card-city{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25;}
-@media(max-width:420px){ .mh-card-city{font-size:12px;} }
-/* 済/未 はサムネイル下端の帯にして、名前の幅を確保 */
-.mh-card-row{position:relative;}
-.mh-card-row > .mh-card-status{position:absolute;left:8px;bottom:8px;width:44px;text-align:center;border-radius:0 0 6px 6px;padding:1px 0;font-size:9px;}
-.mh-card-row > .mh-card-status.st-got{background:var(--c-m);color:#fff;}
-.mh-card-row > .mh-card-status.st-not{background:rgba(20,28,50,.55);color:#fff;}
-.mh-card-meta{flex-wrap:nowrap;gap:4px;white-space:nowrap;}
-.mh-card-round{font-size:9.5px;}
-@media(max-width:420px){ .mh-card-row{gap:8px;} .mh-card-code{font-size:8px;padding:1px 4px;} .mh-card-round{font-size:9px;} }
+/* ===== MYPAGE: カード一覧（タイル型・カード画像は隠さない） ===== */
+.mh-tile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-top:4px;}
+.mh-tile{display:flex;flex-direction:column;min-width:0;padding:6px 6px 8px;border-radius:10px;background:var(--bg2);border:1.5px solid var(--border);transition:transform .15s,box-shadow .15s,border-color .15s;}
+.mh-tile.got{border-color:color-mix(in srgb,var(--mc,var(--accent)) 55%,transparent);box-shadow:0 4px 14px color-mix(in srgb,var(--mc,var(--accent)) 14%,transparent);}
+.mh-tile.got:hover{transform:translateY(-2px);}
+.mh-tile-img{aspect-ratio:63/88;border-radius:6px;overflow:hidden;background:var(--bg3);display:flex;align-items:center;justify-content:center;}
+.mh-tile-img img{width:100%;height:100%;object-fit:contain;display:block;}
+.mh-tile:not(.got) .mh-tile-img img{filter:grayscale(1);opacity:.45;}
+.mh-tile-ph{font-size:22px;opacity:.5;}
+.mh-tile-name{margin-top:7px;font-size:12px;font-weight:800;line-height:1.3;overflow-wrap:anywhere;}
+.mh-tile:not(.got) .mh-tile-name{color:var(--text2);}
+.mh-tile-meta{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;}
+.mh-tile-round{font-size:10px;color:var(--text3);font-weight:600;}
+.mh-tile-st{margin-top:auto;align-self:flex-start;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--bg3);color:var(--text3);}
+.mh-tile.got .mh-tile-st{background:color-mix(in srgb,var(--c-m) 14%,transparent);color:var(--c-m);}
+.mh-tile-name{margin-bottom:6px;}
+.mh-tile-meta{margin-top:-2px;margin-bottom:8px;}
+@media(min-width:760px){ .mh-tile-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;} }
+@media(max-width:420px){ .mh-tile-grid{grid-template-columns:repeat(3,1fr);gap:8px;} .mh-tile{padding:5px 5px 7px;} .mh-tile-name{font-size:11px;} .mh-card-code{font-size:8px;padding:1px 4px;} }
+/* カードの輪郭をはっきりさせる（白い部分が背景と同化して切れて見えないように） */
+.mh-tile-img{background:var(--bg3);padding:3px;}
+.mh-tile-img img{border-radius:4px;box-shadow:0 0 0 1px rgba(20,28,50,.18),0 2px 6px rgba(20,30,60,.12);background:#fff;}

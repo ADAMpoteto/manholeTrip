@@ -789,43 +789,24 @@ function buildCardListHtml(key,mc){
     if(list.length===0) return "";
     const rows=list.map(d=>{
       const got=!!d[key];
-      const thumb=d.imgUrl?`<img src="${d.imgUrl}" alt="" loading="lazy">`:'<div class="mh-card-thumb-ph">🕳️</div>';
-      const roundLbl=d.round?`<span class="mh-card-round">${fmtRoundLabel(d.round)}</span>`:"";
-      const codeLbl=d.code?`<span class="mh-card-code">${d.code}</span>`:"";
-      return `<div class="mh-card-row${got?' got':''}">
-        <div class="mh-card-thumb">${thumb}</div>
-        <div class="mh-card-info">
-          <div class="mh-card-city">${d.city||d.pref}</div>
-          <div class="mh-card-meta">${codeLbl}${roundLbl}</div>
-        </div>
-        <span class="mh-card-status ${got?'st-got':'st-not'}">${got?'済':'未'}</span>
+      const img=d.imgUrl?`<img src="${d.imgUrl}" alt="${d.city||d.pref}のマンホールカード" loading="lazy">`:'<span class="mh-tile-ph">🕳️</span>';
+      const meta=[d.code?`<span class="mh-card-code">${d.code}</span>`:"",d.round?`<span class="mh-tile-round">${fmtRoundLabel(d.round)}</span>`:""].join("");
+      return `<div class="mh-tile${got?' got':''}">
+        <div class="mh-tile-img">${img}</div>
+        <div class="mh-tile-name">${d.city||d.pref}</div>
+        ${meta?`<div class="mh-tile-meta">${meta}</div>`:""}
+        <span class="mh-tile-st">${got?'✓ 取得済':'未取得'}</span>
       </div>`;
     }).join("");
     const pct=total>0?Math.round(gotCount/total*100):0;
     return `<details class="mh-pref-group${comp?' complete':''}" data-pref="${name}">
       <summary class="mh-pref-group-title">${name}${comp?'<span class="comp-tag">COMPLETE</span>':''}<span class="mh-pref-mini"><i style="width:${pct}%"></i></span><span class="mh-pref-group-frac">${gotCount}/${total}</span></summary>
-      <div class="mh-card-row-list">${rows}</div>
+      <div class="mh-tile-grid">${rows}</div>
     </details>`;
   }).join("");
 
   return `<div class="badge-section"><div class="badge-section-head"><div class="sec-label">カード一覧</div></div>${filterBar}<div id="mh-card-list">${groupsHtml||'<p style="font-size:12px;color:var(--text3)">該当するカードがありません</p>'}</div></div>`;
 }
-// カード名がカード内に収まるまで文字を少しずつ小さくする（…で省略しない）
-function fitCardNames(root){
-  (root||document).querySelectorAll(".mh-card-row").forEach(row=>{
-    const info=row.querySelector(".mh-card-info"), city=row.querySelector(".mh-card-city");
-    if(!info||!city||!info.clientHeight) return; // 閉じている県は開いたときに処理
-    city.style.fontSize="";
-    let fs=parseFloat(getComputedStyle(city).fontSize);
-    while(info.scrollHeight>info.clientHeight+1&&fs>8){ fs-=0.5; city.style.fontSize=fs+"px"; }
-  });
-}
-document.addEventListener("toggle",e=>{
-  const t=e.target;
-  if(t&&t.classList&&t.classList.contains("mh-pref-group")&&t.open) fitCardNames(t);
-},true);
-let _fitTimer=null;
-window.addEventListener("resize",()=>{ clearTimeout(_fitTimer); _fitTimer=setTimeout(()=>fitCardNames(document.getElementById("mypage-body")),150); });
 function compCounterHtml(done,total){
   return `<span class="comp-counter">${CROWN_MINI}COMPLETE ${done}<span style="opacity:.6"> / ${total}</span></span>`;
 }
@@ -890,7 +871,6 @@ function renderMyPage(){
     <div class="badge-section"><div class="badge-section-head"><div class="sec-label">都道府県バッジ</div>${compCounterHtml(prefComp,prefNames.length)}</div><div class="badge-grid">${prefBadges||empty("データがありません")}</div></div>
     <div class="badge-section"><div class="badge-section-head"><div class="sec-label">弾数バッジ</div>${compCounterHtml(roundComp,roundKeys.length)}</div><div class="badge-grid">${roundBadges||empty("弾数データがありません")}</div></div>
     ${buildCardListHtml(key,mc)}`;
-  fitCardNames(body);
 }
 
 // ===== PROGRESS =====
