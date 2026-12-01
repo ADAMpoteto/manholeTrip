@@ -457,8 +457,6 @@ button.badge-item{cursor:pointer;}
   .cycle-cards{display:block;}
 }
 
-/* ===== FOOTER ===== */
-.site-foot{text-align:center;padding:30px 16px 40px;font-family:var(--num);font-size:10px;letter-spacing:.3em;color:var(--text3);}
 @media(max-width:480px){
   .badge-grid{grid-template-columns:repeat(4,1fr);gap:16px 4px;padding:16px 6px;}
   .badge-circle{width:54px;height:54px;}
