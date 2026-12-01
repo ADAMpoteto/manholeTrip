@@ -1,12 +1,18 @@
 let activities=[], trips={}, mhData=[], cycleData=[], activitiesReady=false, mhReady=false;
-let currentMypageMember="w";
+let currentMypageMember=(()=>{ try{ return localStorage.getItem("mt.member")||"w"; }catch(e){ return "w"; } })();
 let currentCardFilter="all"; // "all", "got", or "not"
 let currentCardGroup="pref"; // "pref"(都道府県別) or "round"(弾数別)
 let currentParticipation="full"; // "full", "partial", or "all"
 let currentCatFilter="all";
 
 // ===== ルーティング =====
-function applyPage(page){
+// ページごとのスクロール位置（「戻る」で元の位置に戻すため）
+const scrollPos={};
+if("scrollRestoration" in history) history.scrollRestoration="manual";
+function applyPage(page,opts){
+  opts=opts||{};
+  const cur=document.querySelector(".page.active");
+  if(cur&&cur.id!==page) scrollPos[cur.id]=window.scrollY;
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   const el=document.getElementById(page);
   if(!el) return;
@@ -22,7 +28,7 @@ function applyPage(page){
     if(on){ b.setAttribute("aria-current","page"); activeBtn=b; } else b.removeAttribute("aria-current");
   });
   centerNavBtn(activeBtn);
-  window.scrollTo(0,0);
+  window.scrollTo(0,opts.restore&&page!=="detail"?(scrollPos[page]||0):0);
   if(page==="manhole"){
     if(currentTripName&&trips[currentTripName]) renderTrip(currentTripName,{resetDay:true});
     maybeScrollTripDone();
@@ -46,7 +52,7 @@ window.addEventListener("popstate",e=>{
   const st=e.state||parseHash();
   if(st.page==="detail"&&st.no){
     if(activitiesReady) showDetail(st.no,false); else applyPage("detail");
-  } else { applyPage(st.page||"top"); }
+  } else { applyPage(st.page||"top",{restore:true}); }
 });
 window.addEventListener("scroll",()=>{
   document.querySelector("nav").classList.toggle("scrolled",window.scrollY>4);
@@ -142,7 +148,11 @@ async function fetchCSV(url){
 async function loadActivity(){
   let r;
   try{ r=await fetchCSV(URL_ACT); }
-  catch(e){ document.getElementById("kpi-section").innerHTML=`<div class="loading">活動データの読み込みに失敗しました</div>`; return; }
+  catch(e){
+    document.getElementById("kpi-section").innerHTML=`<div class="loading">活動データの読み込みに失敗しました</div>`;
+    ["top-next","top-recent"].forEach(id=>document.getElementById(id).innerHTML="");
+    return;
+  }
   activities=r.data.filter(d=>d.No&&/^\d+$/.test(d.No.trim())).map(d=>{
     const rawW=(d["西川"]||"").trim();
     const rawM=(d["森角"]||"").trim();
@@ -240,18 +250,40 @@ function renderTopKPIs(){
 }
 
 // ===== TOP ページ =====
+const WEEK="日月火水木金土";
+// "2026/11/03" → "2026/11/03 (火)"
+function fmtDateW(s){ const d=parseDate(s); return d?`${s} (${WEEK[d.getDay()]})`:s; }
+function daysUntil(s){ const d=parseDate(s); return d?Math.round((d-TODAY)/86400000):null; }
 function renderTop(){
   const upcoming=activities.filter(a=>isFutureDate(a.date))
     .sort((a,b)=>parseDate(a.date)-parseDate(b.date)).slice(0,5);
+  const nextEl=document.getElementById("top-next");
+  const upEl=document.getElementById("top-upcoming");
   if(upcoming.length){
-    document.getElementById("top-upcoming").innerHTML=upcoming.map(a=>`
+    const n=upcoming[0];
+    const dd=daysUntil(n.date);
+    const cd=dd===0?`<span class="next-cd-big">今日</span>`
+      :dd===1?`<span class="next-cd-big">明日</span>`
+      :`<span class="next-cd-sub">あと</span><span class="next-cd-big">${dd}</span><span class="next-cd-sub">日</span>`;
+    nextEl.innerHTML=`<div class="next-card">
+      <div class="next-cd">${cd}</div>
+      <div class="next-body">
+        <div class="next-meta"><span class="next-date">${fmtDateW(n.date)}</span>${mkBadge(n.cat)}</div>
+        <div class="next-title">${n.title}</div>
+        ${mkParticipantPills(n)}
+      </div>
+    </div>`;
+    const rest=upcoming.slice(1);
+    upEl.hidden=!rest.length;
+    upEl.innerHTML=rest.map(a=>`
       <div class="upcoming-row">
-        <span class="upcoming-date">${a.date}</span>
+        <span class="upcoming-date">${fmtDateW(a.date)}</span>
         <div class="rec-badge">${mkBadge(a.cat)}</div>
         <span class="upcoming-title">${a.title}</span>
       </div>`).join("");
   } else {
-    document.getElementById("top-upcoming").innerHTML=`<div class="upcoming-empty">予定はありません</div>`;
+    nextEl.innerHTML=`<div class="upcoming-empty next-empty">予定はまだありません</div>`;
+    upEl.hidden=true;
   }
 
   const recent=activities.filter(a=>!isFutureDate(a.date)).reverse().slice(0,5);
@@ -266,7 +298,7 @@ function renderTop(){
       <div class="act-card-left">
         <div class="act-card-meta">
           <span class="act-card-no">No.${a.no}</span>
-          <span class="act-card-date">${a.date}</span>
+          <span class="act-card-date">${fmtDateW(a.date)}</span>
           ${mkBadge(a.cat)}
           ${mkParticipantPills(a)}
         </div>
@@ -343,7 +375,7 @@ function renderActTable(){
       <div class="act-card-left">
         <div class="act-card-meta">
           <span class="act-card-no">No.${a.no}</span>
-          <span class="act-card-date">${a.date}</span>
+          <span class="act-card-date">${fmtDateW(a.date)}</span>
           ${mkBadge(a.cat)}
           ${mkParticipantPills(a)}
         </div>
@@ -368,7 +400,7 @@ function goBackFromDetail(){
 function showDetail(no,push=true){
   const a=activities.find(x=>x.no===no); if(!a) return;
   document.getElementById("det-title").textContent=a.title;
-  document.getElementById("det-date").textContent=a.date;
+  document.getElementById("det-date").textContent=fmtDateW(a.date);
   document.getElementById("det-badge").innerHTML=mkBadge(a.cat);
 
   // 参加者
@@ -786,7 +818,7 @@ function renderMypagePills(){
   if(!bar) return;
   bar.innerHTML=MEMBERS.map(mem=>`<button class="member-pill${mem.key===currentMypageMember?" active":""}" style="--mc:${mem.col}" onclick="selectMypageMember('${mem.key}')">${mem.name}</button>`).join("");
 }
-function selectMypageMember(key){ currentMypageMember=key; renderMyPage(); }
+function selectMypageMember(key){ currentMypageMember=key; try{ localStorage.setItem("mt.member",key); }catch(e){} renderMyPage(); }
 // 切替後、一覧の途中にいたら一覧の先頭に戻す（固定バーで切り替えたとき用）
 function rerenderCardList(){
   renderMyPage();
@@ -877,6 +909,7 @@ function renderMyPage(){
   renderMypagePills();
   if(!mhReady) return;
   _badgeUid=0;
+  if(!MEMBERS.some(m=>m.key===currentMypageMember)) currentMypageMember=MEMBERS[0].key;
   const key=currentMypageMember;
   const mem=MEMBERS.find(m=>m.key===key)||MEMBERS[0];
   const mc=mem.col;
