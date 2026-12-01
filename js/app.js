@@ -1,6 +1,7 @@
 let activities=[], trips={}, mhData=[], cycleData=[], activitiesReady=false, mhReady=false;
 let currentMypageMember="w";
 let currentCardFilter="all"; // "all", "got", or "not"
+let currentCardGroup="pref"; // "pref"(都道府県別) or "round"(弾数別)
 let currentParticipation="full"; // "full", "partial", or "all"
 let currentCatFilter="all";
 
@@ -752,32 +753,50 @@ function renderMypagePills(){
 }
 function selectMypageMember(key){ currentMypageMember=key; renderMyPage(); }
 function setCardFilter(mode){ currentCardFilter=mode; renderMyPage(); }
+function setCardGroup(mode){ currentCardGroup=mode; renderMyPage(); }
 function fmtRoundLabel(r){ return /^\d+$/.test(r)?`第${r}弾`:r; }
-// 都道府県バッジをタップ → カード一覧の該当県を開いてスクロール
-function jumpToPref(name){
-  if(currentCardFilter!=="all"){ currentCardFilter="all"; renderMyPage(); }
-  const el=document.querySelector(`.mh-pref-group[data-pref="${CSS.escape(name)}"]`);
+function compareRound(a,b){
+  const an=parseFloat(a),bn=parseFloat(b);
+  if(!isNaN(an)&&!isNaN(bn)) return an-bn;
+  if(!isNaN(an)) return -1;
+  if(!isNaN(bn)) return 1;
+  return a.localeCompare(b,"ja");
+}
+// バッジをタップ → カード一覧の該当グループを開いてスクロール
+function jumpToGroup(mode,name){
+  if(currentCardFilter!=="all"||currentCardGroup!==mode){ currentCardFilter="all"; currentCardGroup=mode; renderMyPage(); }
+  const el=document.querySelector(`.mh-pref-group[data-group="${CSS.escape(name)}"]`);
   if(!el) return;
   el.open=true;
   el.scrollIntoView({behavior:prefersReduced()?"auto":"smooth",block:"start"});
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
+function jumpToPref(name){ jumpToGroup("pref",name); }
+function jumpToRound(r){ jumpToGroup("round",r); }
 function buildCardListHtml(key,mc){
   const filterDefs=[{mode:"all",label:"すべて"},{mode:"got",label:"取得済み"},{mode:"not",label:"未取得"}];
-  const filterBar=`<div class="filter-bar">${filterDefs.map(f=>
+  const groupDefs=[{mode:"pref",label:"都道府県別"},{mode:"round",label:"弾数別"}];
+  const filterBar=`<div class="filter-bar">${groupDefs.map(g=>
+    `<button class="filter-btn${currentCardGroup===g.mode?" active":""}" onclick="setCardGroup('${g.mode}')">${g.label}</button>`
+  ).join("")}<span class="filter-sep" aria-hidden="true"></span>${filterDefs.map(f=>
     `<button class="filter-btn${currentCardFilter===f.mode?" active":""}" onclick="setCardFilter('${f.mode}')">${f.label}</button>`
   ).join("")}</div>`;
 
-  const prefGroups={};
+  const byRound=currentCardGroup==="round";
+  const groups={};
   mhData.forEach(d=>{
-    const name=normalizePrefName(d.pref)||"その他";
-    if(!prefGroups[name]) prefGroups[name]=[];
-    prefGroups[name].push(d);
+    const name=byRound?(d.round||"不明"):(normalizePrefName(d.pref)||"その他");
+    if(!groups[name]) groups[name]=[];
+    groups[name].push(d);
   });
-  const prefNames=Object.keys(prefGroups).sort((a,b)=>(PREF_CODE[a]||99)-(PREF_CODE[b]||99));
+  const groupNames=Object.keys(groups).sort(byRound
+    ?compareRound
+    :(a,b)=>(PREF_CODE[a]||99)-(PREF_CODE[b]||99));
+  if(byRound) groupNames.forEach(n=>groups[n].sort((a,b)=>(PREF_CODE[normalizePrefName(a.pref)]||99)-(PREF_CODE[normalizePrefName(b.pref)]||99)||a.no-b.no));
 
-  const groupsHtml=prefNames.map(name=>{
-    const all=prefGroups[name];
+  const groupsHtml=groupNames.map(name=>{
+    const all=groups[name];
+    const title=byRound?fmtRoundLabel(name):name;
     const total=all.length;
     const gotCount=all.filter(d=>d[key]).length;
     const comp=total>0&&gotCount>=total;
@@ -790,7 +809,10 @@ function buildCardListHtml(key,mc){
     const rows=list.map(d=>{
       const got=!!d[key];
       const img=d.imgUrl?`<img src="${d.imgUrl}" alt="${d.city||d.pref}のマンホールカード" loading="lazy">`:'<span class="mh-tile-ph">🕳️</span>';
-      const meta=[d.code?`<span class="mh-card-code">${d.code}</span>`:"",d.round?`<span class="mh-tile-round">${fmtRoundLabel(d.round)}</span>`:""].join("");
+      const sub=byRound
+        ?(d.pref?`<span class="mh-tile-round">${normalizePrefName(d.pref)}</span>`:"")
+        :(d.round?`<span class="mh-tile-round">${fmtRoundLabel(d.round)}</span>`:"");
+      const meta=[d.code?`<span class="mh-card-code">${d.code}</span>`:"",sub].join("");
       return `<div class="mh-tile${got?' got':''}">
         <div class="mh-tile-img">${img}</div>
         <div class="mh-tile-name">${d.city||d.pref}</div>
@@ -799,8 +821,8 @@ function buildCardListHtml(key,mc){
       </div>`;
     }).join("");
     const pct=total>0?Math.round(gotCount/total*100):0;
-    return `<details class="mh-pref-group${comp?' complete':''}" data-pref="${name}">
-      <summary class="mh-pref-group-title">${name}${comp?'<span class="comp-tag">COMPLETE</span>':''}<span class="mh-pref-mini"><i style="width:${pct}%"></i></span><span class="mh-pref-group-frac">${gotCount}/${total}</span></summary>
+    return `<details class="mh-pref-group${comp?' complete':''}" data-group="${name}">
+      <summary class="mh-pref-group-title">${title}${comp?'<span class="comp-tag">COMPLETE</span>':''}<span class="mh-pref-mini"><i style="width:${pct}%"></i></span><span class="mh-pref-group-frac">${gotCount}/${total}</span></summary>
       <div class="mh-tile-grid">${rows}</div>
     </details>`;
   }).join("");
@@ -834,13 +856,13 @@ function renderMyPage(){
   // 弾数
   const roundGroups={};
   mhData.forEach(d=>{const r=d.round;if(!r) return;if(!roundGroups[r]) roundGroups[r]={total:0,obtained:0};roundGroups[r].total++;if(d[key]) roundGroups[r].obtained++;});
-  const roundKeys=Object.keys(roundGroups).sort((a,b)=>{const an=parseFloat(a),bn=parseFloat(b);if(!isNaN(an)&&!isNaN(bn)) return an-bn;return a.localeCompare(b,"ja");});
+  const roundKeys=Object.keys(roundGroups).sort(compareRound);
   const roundComp=roundKeys.filter(r=>badgeState(roundGroups[r].obtained,roundGroups[r].total)==="complete").length;
   const roundBadges=roundKeys.map(r=>{
     const g=roundGroups[r];
     const fs=r.length>=3?12:r.length===2?16:18;
     const numSvg=`<text x="28" y="${28+fs*0.36}" text-anchor="middle" font-family="Outfit,sans-serif" font-size="${fs}" font-weight="800" fill="currentColor">${r}</text>`;
-    return badgeItemHtml(numSvg,fmtRoundLabel(r),g,mc);
+    return badgeItemHtml(numSvg,fmtRoundLabel(r),g,mc,{tag:"button",onclick:`jumpToRound('${r.replace(/['"\\]/g,"")}')`});
   }).join("");
 
   // ヒーロー（総取得リング）
