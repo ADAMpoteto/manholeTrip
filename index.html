@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261201c">
+<link rel="stylesheet" href="css/style.css?v=20261201d">
 </head>
 <body data-page="top">
 
@@ -21,7 +21,7 @@
   <div class="nav-links-wrap"><div class="nav-links" id="nav-links">
     <button class="nav-btn active" data-page="top" onclick="goto('top')">トップ</button>
     <button class="nav-btn" data-page="activities" onclick="goto('activities')">実績</button>
-    <button class="nav-btn" data-page="mypage" onclick="goto('mypage')">マンホール</button>
+    <button class="nav-btn" data-page="mypage" onclick="goto('mypage')">マンホールカード</button>
     <button class="nav-btn" data-page="manhole" onclick="goto('manhole')">旅程</button>
     <button class="nav-btn" data-page="michinoeki" onclick="goto('michinoeki')">道の駅</button>
     <button class="nav-btn" data-page="cycle" onclick="goto('cycle')">自転車</button>
@@ -35,8 +35,7 @@
   <div class="hero">
     <div class="hero-eyebrow">CLUB ACTIVITY LOG</div>
     <div class="hero-title"><em>ﾏﾝﾎｰﾙ</em>二郎ﾛｰﾄﾞ<br>食べﾛｸﾞ釣りﾏﾗｿﾝ部</div>
-    <div class="hero-sub">マンホールカードに二郎、ロード、釣り、マラソン。西川・森角・小林の3人の活動記録。</div>
-  </div>
+      </div>
 
   <div class="sec-label">次の活動</div>
   <div id="top-next"><div class="skel skel-hero" aria-busy="true" aria-label="読み込み中"><i></i></div></div>
@@ -62,7 +61,7 @@
   <div class="page-header"><h1>マイページ</h1><p>メンバーごとのマンホールカードの取得実績</p></div>
   <div class="tab-bar page-switch" role="tablist">
     <button class="tab-btn active" role="tab" onclick="goto('mypage')">マイページ</button>
-    <button class="tab-btn" role="tab" onclick="goto('progress')">3人の進捗</button>
+    <button class="tab-btn" role="tab" onclick="goto('progress')">全体進捗</button>
   </div>
   <div class="member-pills" id="mypage-pills"></div>
   <div id="mypage-body"><div class="skel skel-hero" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></div>
@@ -120,9 +119,9 @@
 <div id="manhole" class="page">
 <div class="container">
   <div class="page-header"><h1>マンホールカード旅程</h1><p>訪問先・移動時間・収集状況をまとめた旅行の行程表</p></div>
-  <div class="trip-year-tabs" id="trip-year-tabs"></div>
   <div class="trip-selbox">
-    <select id="trip-sel"><option>読み込み中…</option></select>
+    <select id="trip-year-sel" class="trip-year-sel" aria-label="年" onchange="selectTripYear(this.value)"><option>読み込み中…</option></select>
+    <select id="trip-sel" aria-label="旅行"><option>読み込み中…</option></select>
   </div>
   <div class="trip-stats" id="trip-stats"></div>
   <div class="trip-day-tabs" id="trip-day-tabs"></div>
@@ -151,10 +150,10 @@
 <!-- PROGRESS -->
 <div id="progress" class="page">
 <div class="container">
-  <div class="page-header"><h1>マンホールカード収集進捗</h1><p>エリア・都道府県ごとにメンバー3人の取得状況を比較</p></div>
+  <div class="page-header"><h1>収集進捗</h1><p>エリア・都道府県ごとにメンバー3人の取得状況を比較</p></div>
   <div class="tab-bar page-switch" role="tablist">
     <button class="tab-btn" role="tab" onclick="goto('mypage')">マイページ</button>
-    <button class="tab-btn active" role="tab" onclick="goto('progress')">3人の進捗</button>
+    <button class="tab-btn active" role="tab" onclick="goto('progress')">全体進捗</button>
   </div>
   <div class="tab-bar">
     <button class="tab-btn active" onclick="switchTab('area',this)">エリア別</button>
@@ -232,8 +231,8 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-<script src="js/config.js?v=20261201c"></script>
-<script src="js/pref-shapes.js?v=20261201c"></script>
-<script src="js/app.js?v=20261201c"></script>
+<script src="js/config.js?v=20261201d"></script>
+<script src="js/pref-shapes.js?v=20261201d"></script>
+<script src="js/app.js?v=20261201d"></script>
 </body>
 </html>

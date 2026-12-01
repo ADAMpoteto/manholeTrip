@@ -489,7 +489,7 @@ function renderTripSelector(){
   const names=visibleTripNames();
   const years=[...new Set(names.map(tripYear))];
   if(!years.length){
-    document.getElementById("trip-year-tabs").innerHTML="";
+    const ys=document.getElementById("trip-year-sel"); ys.innerHTML=""; ys.disabled=true;
     sel.innerHTML=`<option>表示できる旅行がありません</option>`; sel.disabled=true;
     document.getElementById("trip-stats").innerHTML="";
     document.getElementById("trip-day-tabs").innerHTML="";
@@ -499,10 +499,13 @@ function renderTripSelector(){
   sel.disabled=false;
   if(currentTripName&&names.includes(currentTripName)) currentTripYear=tripYear(currentTripName);
   if(!years.includes(currentTripYear)) currentTripYear=years[0];
-  document.getElementById("trip-year-tabs").innerHTML=years.map(y=>{
+  const yearSel=document.getElementById("trip-year-sel");
+  yearSel.disabled=false;
+  yearSel.innerHTML=years.map(y=>{
     const n=names.filter(x=>tripYear(x)===y).length;
-    return `<button type="button" class="trip-year-tab${y===currentTripYear?' active':''}" onclick="selectTripYear('${y}')">${y==="その他"?y:y+"年"}<span class="tab-frac">${n}</span></button>`;
+    return `<option value="${y}">${y==="その他"?y:y+"年"}（${n}）</option>`;
   }).join("");
+  yearSel.value=currentTripYear;
   const inYear=names.filter(n=>tripYear(n)===currentTripYear);
   sel.innerHTML=inYear.map(n=>`<option value="${n}">${n}</option>`).join("");
   const target=inYear.includes(currentTripName)?currentTripName:inYear[0];

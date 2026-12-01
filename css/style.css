@@ -44,7 +44,7 @@ nav.scrolled{box-shadow:0 6px 24px rgba(20,30,60,.08);background:rgba(255,255,25
 .nav-brand span{background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .nav-links{display:flex;justify-content:center;gap:2px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px;max-width:960px;margin:0 auto;}
 .nav-links::-webkit-scrollbar{display:none;}
-.nav-btn{font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px;border:none;background:none;color:var(--text2);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s;}
+.nav-btn{font-size:12px;font-weight:700;padding:6px 8px;border-radius:99px;border:none;background:none;color:var(--text2);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s;}
 .nav-btn:hover{background:var(--bg3);color:var(--text);}
 .nav-btn.active{background:var(--accent-grad);color:#fff;box-shadow:0 4px 16px rgba(255,122,47,.35);}
 @media(max-width:600px){ .nav-links{justify-content:flex-start;} }
@@ -57,7 +57,7 @@ nav.scrolled{box-shadow:0 6px 24px rgba(20,30,60,.08);background:rgba(255,255,25
 /* トップでは大見出しに部名があるので、ナビの部名は隠す */
 body[data-page="top"] .nav-top{display:none;}
 body[data-page="top"] .nav-links-wrap{padding-top:8px;}
-@media(max-width:480px){ .nav-btn{font-size:11px;padding:6px 9px;} nav{padding:0 8px;} }
+@media(max-width:480px){ .nav-btn{font-size:11px;padding:6px 7px;} nav{padding:0 8px;} }
 
 /* ===== PAGES ===== */
 .page{display:none;}
@@ -491,15 +491,16 @@ button.badge-item{cursor:pointer;}
 .trip-year-tab .tab-frac{font-size:10px;opacity:.7;}
 .trip-selbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
 .trip-selbox select{flex:1;min-width:0;}
+.trip-selbox select.trip-year-sel{flex:0 0 auto;font-family:var(--num);}
 
 /* ===== NAV: スマホでも1段・横スクロールなし ===== */
 @media(max-width:600px){
   nav{padding:0 6px;}
   .nav-top{padding:8px 0 4px;}
-  .nav-links{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0;overflow:visible;padding-bottom:8px;}
-  .nav-btn{padding:7px 5px;font-size:11px;letter-spacing:-.02em;}
+  .nav-links{display:flex;flex-wrap:nowrap;justify-content:safe center;gap:0;overflow-x:auto;padding-bottom:8px;}
+  .nav-btn{padding:7px 6px;font-size:11px;letter-spacing:-.02em;}
 }
-@media(max-width:370px){ .nav-btn{padding:7px 3px;font-size:10.5px;} }
+@media(max-width:370px){ .nav-btn{padding:7px 4px;font-size:10.5px;} }
 @media(max-width:340px){ .nav-btn{padding:6px 2px;font-size:10px;letter-spacing:-.04em;} }
 
 /* ===== MYPAGE: カード一覧（タイル型・カード画像は隠さない） ===== */
