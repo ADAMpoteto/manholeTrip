@@ -10,24 +10,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261201a">
+<link rel="stylesheet" href="css/style.css?v=20261201b">
 </head>
-<body>
+<body data-page="top">
 
 <nav>
   <div class="nav-top">
     <div class="nav-brand"><img src="ka-min.png" alt="" width="22" height="22" style="width:22px;height:22px"><span>ﾏﾝﾎｰﾙ二郎ﾛｰﾄﾞ食べﾛｸﾞ釣りﾏﾗｿﾝ部</span></div>
   </div>
-  <div class="nav-links">
-    <button class="nav-btn active" onclick="goto('top')">トップ</button>
-    <button class="nav-btn" onclick="goto('activities')">実績</button>
-    <button class="nav-btn" onclick="goto('mypage')">マイページ</button>
-    <button class="nav-btn" onclick="goto('progress')">進捗</button>
-    <button class="nav-btn" onclick="goto('michinoeki')">道の駅</button>
-    <button class="nav-btn" onclick="goto('manhole')">旅程</button>
-    <button class="nav-btn" onclick="goto('cycle')">自転車</button>
-    <button class="nav-btn" onclick="goto('rules')">規程</button>
-  </div>
+  <div class="nav-links-wrap"><div class="nav-links" id="nav-links">
+    <button class="nav-btn active" data-page="top" onclick="goto('top')">トップ</button>
+    <button class="nav-btn" data-page="activities" onclick="goto('activities')">実績</button>
+    <button class="nav-btn" data-page="mypage" onclick="goto('mypage')">マンホール</button>
+    <button class="nav-btn" data-page="manhole" onclick="goto('manhole')">旅程</button>
+    <button class="nav-btn" data-page="michinoeki" onclick="goto('michinoeki')">道の駅</button>
+    <button class="nav-btn" data-page="cycle" onclick="goto('cycle')">自転車</button>
+    <button class="nav-btn" data-page="rules" onclick="goto('rules')">規程</button>
+  </div></div>
 </nav>
 
 <!-- TOP -->
@@ -45,12 +44,12 @@
     <button class="filter-btn" onclick="toggleKPI('partial',this)">2人参加</button>
     <button class="filter-btn" onclick="toggleKPI('all',this)">部活動全体</button>
   </div>
-  <div id="kpi-section"><div class="loading">読み込み中…</div></div>
+  <div id="kpi-section"><div class="skel skel-cards" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></div>
 
   <div class="sec-label" style="margin-top:28px">今後の活動予定</div>
-  <div id="top-upcoming"><div class="loading">読み込み中…</div></div>
+  <div id="top-upcoming"><div class="skel" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></div>
   <div class="sec-label" style="margin-top:28px">直近の活動実績</div>
-  <div id="top-recent"><div class="loading">読み込み中…</div></div>
+  <div id="top-recent"><div class="skel" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></div>
 </div>
 </div>
 
@@ -58,8 +57,12 @@
 <div id="mypage" class="page">
 <div class="container">
   <div class="page-header"><h1>マイページ</h1><p>メンバーごとのマンホールカードの取得実績</p></div>
+  <div class="tab-bar page-switch" role="tablist">
+    <button class="tab-btn active" role="tab" onclick="goto('mypage')">マイページ</button>
+    <button class="tab-btn" role="tab" onclick="goto('progress')">3人の進捗</button>
+  </div>
   <div class="member-pills" id="mypage-pills"></div>
-  <div id="mypage-body"><div class="loading">読み込み中…</div></div>
+  <div id="mypage-body"><div class="skel skel-hero" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></div>
 </div>
 </div>
 
@@ -84,10 +87,10 @@
         <th>活動内容</th>
         <th style="width:56px"></th>
       </tr></thead>
-      <tbody id="act-tbody"><tr><td colspan="5" class="loading">読み込み中…</td></tr></tbody>
+      <tbody id="act-tbody"><tr><td colspan="5"><div class="skel" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></td></tr></tbody>
     </table>
   </div>
-  <div class="act-list" id="act-list"></div>
+  <div class="act-list" id="act-list"><div class="skel" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></div>
 </div>
 </div>
 
@@ -120,7 +123,7 @@
   </div>
   <div class="trip-stats" id="trip-stats"></div>
   <div class="trip-day-tabs" id="trip-day-tabs"></div>
-  <div id="trip-days"><div class="loading">読み込み中…</div></div>
+  <div id="trip-days"><div class="skel" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></div>
 </div>
 </div>
 
@@ -128,7 +131,7 @@
 <div id="michinoeki" class="page">
 <div class="container">
   <div class="page-header"><h1>道の駅切符</h1><p>部内で集めている道の駅記念切符の取得状況</p></div>
-  <div id="michinoeki-body"><div class="loading">読み込み中…</div></div>
+  <div id="michinoeki-body"><div class="skel" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></div>
 </div>
 </div>
 
@@ -138,7 +141,7 @@
   <div class="page-header"><h1>自転車旅</h1><p>出発地点から各目的地を巡るサイクリング行程</p></div>
   <div class="cycle-selbox"><select id="cycle-sel"><option>読み込み中…</option></select></div>
   <div class="cycle-hero" id="cycle-hero"></div>
-  <div id="cycle-body"><div class="loading">読み込み中…</div></div>
+  <div id="cycle-body"><div class="skel" aria-busy="true" aria-label="読み込み中"><i></i><i></i><i></i></div></div>
 </div>
 </div>
 
@@ -146,6 +149,10 @@
 <div id="progress" class="page">
 <div class="container">
   <div class="page-header"><h1>マンホールカード収集進捗</h1><p>エリア・都道府県ごとにメンバー3人の取得状況を比較</p></div>
+  <div class="tab-bar page-switch" role="tablist">
+    <button class="tab-btn" role="tab" onclick="goto('mypage')">マイページ</button>
+    <button class="tab-btn active" role="tab" onclick="goto('progress')">3人の進捗</button>
+  </div>
   <div class="tab-bar">
     <button class="tab-btn active" onclick="switchTab('area',this)">エリア別</button>
     <button class="tab-btn" onclick="switchTab('pref',this)">都道府県別</button>
@@ -222,8 +229,8 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-<script src="js/config.js?v=20261201a"></script>
-<script src="js/pref-shapes.js?v=20261201a"></script>
-<script src="js/app.js?v=20261201a"></script>
+<script src="js/config.js?v=20261201b"></script>
+<script src="js/pref-shapes.js?v=20261201b"></script>
+<script src="js/app.js?v=20261201b"></script>
 </body>
 </html>

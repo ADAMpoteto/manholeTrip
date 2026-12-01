@@ -11,8 +11,17 @@ function applyPage(page){
   const el=document.getElementById(page);
   if(!el) return;
   el.classList.add("active");
-  const lbl={top:"トップ",mypage:"マイページ",activities:"実績",progress:"進捗",manhole:"旅程",michinoeki:"道の駅",cycle:"自転車",rules:"規程",detail:"実績"};
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.textContent.trim()===lbl[page]));
+  document.body.dataset.page=page;
+  // ナビ上でハイライトするボタン（サブページは親のボタンを光らせる）
+  const navOf={progress:"mypage",detail:"activities"};
+  const navKey=navOf[page]||page;
+  let activeBtn=null;
+  document.querySelectorAll(".nav-btn").forEach(b=>{
+    const on=b.dataset.page===navKey;
+    b.classList.toggle("active",on);
+    if(on){ b.setAttribute("aria-current","page"); activeBtn=b; } else b.removeAttribute("aria-current");
+  });
+  centerNavBtn(activeBtn);
   window.scrollTo(0,0);
   if(page==="manhole"){
     if(currentTripName&&trips[currentTripName]) renderTrip(currentTripName,{resetDay:true});
@@ -42,6 +51,32 @@ window.addEventListener("popstate",e=>{
 window.addEventListener("scroll",()=>{
   document.querySelector("nav").classList.toggle("scrolled",window.scrollY>4);
 },{passive:true});
+
+// ===== ナビ: 横スクロールの端をぼかす / アクティブを中央へ =====
+function updateNavFade(){
+  const nl=document.getElementById("nav-links");
+  if(!nl) return;
+  const wrap=nl.parentElement;
+  wrap.classList.toggle("fade-l",nl.scrollLeft>2);
+  wrap.classList.toggle("fade-r",nl.scrollLeft+nl.clientWidth<nl.scrollWidth-2);
+}
+function centerNavBtn(btn){
+  const nl=document.getElementById("nav-links");
+  if(!nl||!btn||nl.scrollWidth<=nl.clientWidth) { updateNavFade(); return; }
+  const left=btn.offsetLeft-(nl.clientWidth-btn.offsetWidth)/2;
+  nl.scrollTo({left:Math.max(0,left),behavior:prefersReduced()?"auto":"smooth"});
+  setTimeout(updateNavFade,350);
+}
+(function initNav(){
+  const nl=document.getElementById("nav-links");
+  const nav=document.querySelector("nav");
+  if(nl){ nl.addEventListener("scroll",updateNavFade,{passive:true}); }
+  // ナビの高さをCSS変数に（固定バーやスクロール位置の計算に使う）
+  const setH=()=>{ document.documentElement.style.setProperty("--nav-h",nav.offsetHeight+"px"); updateNavFade(); };
+  if(window.ResizeObserver) new ResizeObserver(setH).observe(nav);
+  window.addEventListener("resize",setH);
+  setH();
+})();
 
 // ===== 日付ヘルパー =====
 const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return d;})();
@@ -752,8 +787,14 @@ function renderMypagePills(){
   bar.innerHTML=MEMBERS.map(mem=>`<button class="member-pill${mem.key===currentMypageMember?" active":""}" style="--mc:${mem.col}" onclick="selectMypageMember('${mem.key}')">${mem.name}</button>`).join("");
 }
 function selectMypageMember(key){ currentMypageMember=key; renderMyPage(); }
-function setCardFilter(mode){ currentCardFilter=mode; renderMyPage(); }
-function setCardGroup(mode){ currentCardGroup=mode; renderMyPage(); }
+// 切替後、一覧の途中にいたら一覧の先頭に戻す（固定バーで切り替えたとき用）
+function rerenderCardList(){
+  renderMyPage();
+  const sec=document.getElementById("card-list-section");
+  if(sec&&sec.getBoundingClientRect().top<0) sec.scrollIntoView({block:"start"});
+}
+function setCardFilter(mode){ currentCardFilter=mode; rerenderCardList(); }
+function setCardGroup(mode){ currentCardGroup=mode; rerenderCardList(); }
 function fmtRoundLabel(r){ return /^\d+$/.test(r)?`第${r}弾`:r; }
 function compareRound(a,b){
   const an=parseFloat(a),bn=parseFloat(b);
@@ -776,7 +817,7 @@ function jumpToRound(r){ jumpToGroup("round",r); }
 function buildCardListHtml(key,mc){
   const filterDefs=[{mode:"all",label:"すべて"},{mode:"got",label:"取得済み"},{mode:"not",label:"未取得"}];
   const groupDefs=[{mode:"pref",label:"都道府県別"},{mode:"round",label:"弾数別"}];
-  const filterBar=`<div class="filter-bar">${groupDefs.map(g=>
+  const filterBar=`<div class="filter-bar card-list-bar">${groupDefs.map(g=>
     `<button class="filter-btn${currentCardGroup===g.mode?" active":""}" onclick="setCardGroup('${g.mode}')">${g.label}</button>`
   ).join("")}<span class="filter-sep" aria-hidden="true"></span>${filterDefs.map(f=>
     `<button class="filter-btn${currentCardFilter===f.mode?" active":""}" onclick="setCardFilter('${f.mode}')">${f.label}</button>`
@@ -827,7 +868,7 @@ function buildCardListHtml(key,mc){
     </details>`;
   }).join("");
 
-  return `<div class="badge-section"><div class="badge-section-head"><div class="sec-label">カード一覧</div></div>${filterBar}<div id="mh-card-list">${groupsHtml||'<p style="font-size:12px;color:var(--text3)">該当するカードがありません</p>'}</div></div>`;
+  return `<div class="badge-section" id="card-list-section"><div class="badge-section-head"><div class="sec-label">カード一覧</div></div>${filterBar}<div id="mh-card-list">${groupsHtml||'<p style="font-size:12px;color:var(--text3)">該当するカードがありません</p>'}</div></div>`;
 }
 function compCounterHtml(done,total){
   return `<span class="comp-counter">${CROWN_MINI}COMPLETE ${done}<span style="opacity:.6"> / ${total}</span></span>`;

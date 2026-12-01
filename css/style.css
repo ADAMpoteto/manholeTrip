@@ -48,6 +48,15 @@ nav.scrolled{box-shadow:0 6px 24px rgba(20,30,60,.08);background:rgba(255,255,25
 .nav-btn:hover{background:var(--bg3);color:var(--text);}
 .nav-btn.active{background:var(--accent-grad);color:#fff;box-shadow:0 4px 16px rgba(255,122,47,.35);}
 @media(max-width:600px){ .nav-links{justify-content:flex-start;} }
+/* 横スクロールできるとき、はみ出す側の端をぼかす */
+.nav-links-wrap{position:relative;max-width:960px;margin:0 auto;}
+.nav-links-wrap::before,.nav-links-wrap::after{content:"";position:absolute;top:0;bottom:8px;width:28px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1;}
+.nav-links-wrap::before{left:0;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,0));}
+.nav-links-wrap::after{right:0;background:linear-gradient(270deg,rgba(255,255,255,.95),rgba(255,255,255,0));}
+.nav-links-wrap.fade-l::before,.nav-links-wrap.fade-r::after{opacity:1;}
+/* トップでは大見出しに部名があるので、ナビの部名は隠す */
+body[data-page="top"] .nav-top{display:none;}
+body[data-page="top"] .nav-links-wrap{padding-top:8px;}
 @media(max-width:480px){ .nav-btn{font-size:11px;padding:6px 9px;} nav{padding:0 8px;} }
 
 /* ===== PAGES ===== */
@@ -266,6 +275,9 @@ a.stat-chip:hover{background:rgba(127,178,255,.08);}
 .tab-btn{font-size:12px;font-weight:800;padding:8px 18px;background:none;border:none;border-radius:99px;cursor:pointer;color:var(--text2);white-space:nowrap;transition:all .15s;}
 .tab-btn:hover{color:var(--text);}
 .tab-btn.active{color:#fff;background:var(--accent-grad);box-shadow:0 4px 14px rgba(255,122,47,.3);}
+/* マイページ ⇄ 3人の進捗 の切替 */
+.page-switch{display:flex;width:max-content;max-width:100%;margin:-10px 0 20px;}
+.page-switch .tab-btn.active{background:var(--text);box-shadow:0 4px 14px rgba(20,30,60,.18);}
 .sort-bar{display:flex;align-items:center;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
 
 .prog-block{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px 8px;margin-bottom:10px;transition:border-color .2s;}
@@ -307,7 +319,6 @@ a.stat-chip:hover{background:rgba(127,178,255,.08);}
 #participation-bar{margin-bottom:6px;}
 
 .loading{padding:36px 0;text-align:center;color:var(--text3);font-size:13px;}
-.loading::after{content:"";display:inline-block;width:14px;height:14px;margin-left:8px;border-radius:50%;border:2px solid var(--border2);border-top-color:var(--accent);vertical-align:middle;animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
 
 /* =========================================================
@@ -347,6 +358,11 @@ a.stat-chip:hover{background:rgba(127,178,255,.08);}
 
 /* バッジセクション */
 .badge-section{margin-bottom:32px;}
+#card-list-section{scroll-margin-top:calc(var(--nav-h,90px) + 8px);}
+/* カード一覧の切替ボタンをスクロール中も上に固定 */
+.card-list-bar{position:sticky;top:var(--nav-h,90px);z-index:50;margin:0 -16px 14px;padding:10px 16px;
+  background:rgba(245,246,250,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;}
+@media(max-width:480px){ .card-list-bar{gap:5px;} .card-list-bar .filter-btn{padding:6px 10px;} .card-list-bar .filter-sep{margin:0 1px;} }
 .badge-section-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
 .badge-section-head .sec-label{margin-bottom:0;flex:1;min-width:160px;}
 .comp-counter{display:inline-flex;align-items:center;gap:6px;font-family:var(--num);font-size:12px;font-weight:800;color:var(--gold-text);padding:4px 12px;border-radius:99px;background:rgba(247,201,72,.1);border:1px solid rgba(247,201,72,.3);}
@@ -383,7 +399,7 @@ button.badge-item{cursor:pointer;}
 @keyframes compPop{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
 
 /* カード一覧 */
-.mh-pref-group{margin-bottom:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:4px 12px;transition:border-color .2s;scroll-margin-top:110px;}
+.mh-pref-group{margin-bottom:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:4px 12px;transition:border-color .2s;scroll-margin-top:calc(var(--nav-h,90px) + 64px);}
 .mh-pref-group[open]{border-color:var(--border2);padding-bottom:12px;}
 .mh-pref-group.complete{border-color:rgba(247,201,72,.35);background:linear-gradient(90deg,rgba(247,201,72,.08),transparent 50%),var(--bg2);}
 .mh-pref-group.flash{animation:groupFlash 1.4s ease;}
@@ -508,3 +524,16 @@ button.badge-item{cursor:pointer;}
 /* カードの輪郭をはっきりさせる（白い部分が背景と同化して切れて見えないように） */
 .mh-tile-img{background:var(--bg3);padding:3px;}
 .mh-tile-img img{border-radius:4px;box-shadow:0 0 0 1px rgba(20,28,50,.18),0 2px 6px rgba(20,30,60,.12);background:#fff;}
+
+/* ===== SKELETON（読み込み中） ===== */
+.skel{display:flex;flex-direction:column;gap:10px;padding:16px;}
+.skel i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 45%,var(--bg3) 65%);background-size:300% 100%;animation:skel 1.3s ease-in-out infinite;}
+.skel i:nth-child(1){width:70%;}
+.skel i:nth-child(2){width:90%;}
+.skel i:nth-child(3){width:55%;}
+.skel-cards{flex-direction:row;padding:0;margin-bottom:32px;}
+.skel-cards i,.skel-cards i:nth-child(n){flex:1;width:auto;height:120px;border-radius:var(--rl);}
+.skel-hero{padding:0;}
+.skel-hero i:nth-child(1){width:100%;height:150px;border-radius:var(--rl);}
+.skel-hero i:nth-child(2),.skel-hero i:nth-child(3){height:90px;width:100%;border-radius:var(--rl);}
+@keyframes skel{from{background-position:100% 0;}to{background-position:0 0;}}
