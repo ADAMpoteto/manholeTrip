@@ -54,9 +54,6 @@ nav.scrolled{box-shadow:0 6px 24px rgba(20,30,60,.08);background:rgba(255,255,25
 .nav-links-wrap::before{left:0;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,0));}
 .nav-links-wrap::after{right:0;background:linear-gradient(270deg,rgba(255,255,255,.95),rgba(255,255,255,0));}
 .nav-links-wrap.fade-l::before,.nav-links-wrap.fade-r::after{opacity:1;}
-/* トップでは大見出しに部名があるので、ナビの部名は隠す */
-body[data-page="top"] .nav-top{display:none;}
-body[data-page="top"] .nav-links-wrap{padding-top:8px;}
 @media(max-width:480px){ .nav-btn{font-size:11px;padding:6px 7px;} nav{padding:0 8px;} }
 
 /* ===== PAGES ===== */
