@@ -475,10 +475,20 @@ function isHiddenMark(v){
 let currentTripYear=null;
 function tripYear(name){ const d=trips[name]&&trips[name].date; return d?String(d.getFullYear()):"その他"; }
 // 新しい旅行が先（日付がないものは最後）
+// 旅行の最終日（何日目まであるかで計算）。旅行中もまだ「これから」扱いにする
+function tripEndDate(name){
+  const t=trips[name]; if(!t.date) return null;
+  const d=new Date(t.date); d.setDate(d.getDate()+Math.max(0,t.days.length-1)); return d;
+}
+function isUpcomingTrip(name){ const e=tripEndDate(name); return !!e&&e>=TODAY; }
+// これからの旅行を日付の近い順 → 終わった旅行を新しい順 → 日付なし
 function tripNamesSorted(){
   return Object.keys(trips).sort((a,b)=>{
     const da=trips[a].date, db=trips[b].date;
-    if(da&&db) return db-da; if(da) return -1; if(db) return 1; return 0;
+    if(!da||!db) return da?-1:db?1:0;
+    const ua=isUpcomingTrip(a), ub=isUpcomingTrip(b);
+    if(ua!==ub) return ua?-1:1;
+    return ua?da-db:db-da;
   });
 }
 function visibleTripNames(){
@@ -487,7 +497,8 @@ function visibleTripNames(){
 function renderTripSelector(){
   const sel=document.getElementById("trip-sel");
   const names=visibleTripNames();
-  const years=[...new Set(names.map(tripYear))];
+  // 年のプルダウンは新しい年が上。初期表示は一番近い「これから」の旅行の年
+  const years=[...new Set(names.map(tripYear))].sort((a,b)=>a==="その他"?1:b==="その他"?-1:b-a);
   if(!years.length){
     const ys=document.getElementById("trip-year-sel"); ys.innerHTML=""; ys.disabled=true;
     sel.innerHTML=`<option>表示できる旅行がありません</option>`; sel.disabled=true;
@@ -498,7 +509,7 @@ function renderTripSelector(){
   }
   sel.disabled=false;
   if(currentTripName&&names.includes(currentTripName)) currentTripYear=tripYear(currentTripName);
-  if(!years.includes(currentTripYear)) currentTripYear=years[0];
+  if(!years.includes(currentTripYear)) currentTripYear=tripYear(names[0]);
   const yearSel=document.getElementById("trip-year-sel");
   yearSel.disabled=false;
   yearSel.innerHTML=years.map(y=>{
