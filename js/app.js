@@ -756,8 +756,11 @@ async function loadMH(){
   let r;
   try{ r=await fetchCSV(URL_MH); }
   catch(e){ document.getElementById("mypage-body").innerHTML=`<div class="loading">マンホールカードデータの読み込みに失敗しました</div>`; return; }
-  mhData=r.data.filter(d=>d.No&&/^\d+$/.test(d.No.trim())).map(d=>({
-    no:Number(d.No),area:d["エリア"]||"",pref:d["都道府県"]||"",city:d["市区町村"]||"",
+  // 番号の列: 見出しが「No」でなくなっても（空欄・全角スペースなど）1列目を使う
+  const fields=r.meta&&r.meta.fields||[];
+  const noKey=fields.find(f=>f.trim().toLowerCase()==="no")||fields[0];
+  mhData=r.data.filter(d=>d[noKey]&&/^\d+$/.test(d[noKey].trim())).map(d=>({
+    no:Number(d[noKey].trim()),area:d["エリア"]||"",pref:d["都道府県"]||"",city:d["市区町村"]||"",
     imgUrl:d["画像URL"]||"",code:d["コード"]||"",round:(d["弾数"]||"").trim(),
     w:!!(d["取得日"]&&d["取得日"].trim()),
     m:d["森角"]==="済",
